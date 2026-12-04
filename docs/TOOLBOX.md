@@ -8,7 +8,7 @@ Community Ghidra extensions (SNES loaders, 65816, findcrypt, ...) live one
 level over in `ghidra_extensions()` / `GET /api/v1/extensions/*` — see
 `docs/GHIDRA_EXTENSIONS.md`.
 
-## Inventory (11 entries)
+## Inventory (14 entries)
 
 | Tool | Found how | Install | Note |
 |------|-----------|---------|------|
@@ -23,9 +23,21 @@ level over in `ghidra_extensions()` / `GET /api/v1/extensions/*` — see
 | java | PATH (`java -version` ≥ 17) | winget Temurin 21 | Ghidra runtime |
 | tesseract | fleet path `C:\Program Files\Tesseract-OCR` | winget `UB-Mannheim.TesseractOCR` | ClickerLab B3 OCR |
 | node | PATH | winget LTS | REA sidecar needs 22+ |
+| rehex | **running process first (glom)** → `REHEX_EXE` → `D:\Dev\tools\rehex\rehex.exe` → PATH | none silent (FOSS GUI) | Companion hex editor for humans after `get_hexdump` / DKI triage. Not driven by MCP. See `mcp-central-docs/integrations/rehex.md`. |
+| imhex | **running process first (glom)** → `IMHEX_EXE` → `D:\Dev\tools\ImHex\ImHex.exe` → PATH | none silent (FOSS GUI) | Pattern-language hex workshop; same companion role as rehex. See `mcp-central-docs/integrations/imhex.md`. |
+| ollama | `127.0.0.1:11434/api/tags` → `ollama.exe` / LOCALAPPDATA Programs | winget `Ollama.Ollama` | `installed` when binary present but not serving; Chat page models |
 
 States: `ready` | `missing` (with installer ref) | `broken` (found but unusable +
-reason) | `platform_blocked` | IDA glom rows carry `pid`.
+reason) | `platform_blocked` | `installed` (ollama idle) | IDA / rehex / imhex glom rows may carry `pid`.
+
+## FOSS hex companions (rehex, imhex)
+
+Neither tool is headless automation. The MCP server still slices bytes with
+`get_hexdump`; the hex GUIs are for interactive scroll, annotate, patch, diff,
+and (ImHex) pattern highlighting. Workflow: triage in chat (`analyze_binary`,
+`get_hexdump(file, offset, length)`) then open the same path in rehex or ImHex
+at that offset. Full fleet writeups: [rehex](../../mcp-central-docs/integrations/rehex.md),
+[ImHex](../../mcp-central-docs/integrations/imhex.md).
 
 ## IDA glom rule (firm)
 

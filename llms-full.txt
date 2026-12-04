@@ -40,7 +40,7 @@ uv run uvicorn reversing_mcp.server:app --port 10750  # HTTP mode
 - `ghidra(operation="status", ...)` - ReVa-backed Ghidra ops: status/start(mode=headless|watch, confirm)/stop/tools/describe/call. See docs/GHIDRA.md.
 - `ghidra_extensions(operation="list", name=None, version=None, confirm=False)` - community extension download + CRUD in the user Extensions dir: catalog/list/install/remove/enable/disable. SNES/65816-first catalog. See docs/GHIDRA_EXTENSIONS.md.
 - `reva(operation="probe", mode="headless", confirm=False)` - ReVa lifecycle (probe/start/stop).
-- `toolbox(operation="probe", name=None)` - toolchain autodiscovery/install/autostart (ghidra, reva, capa, die, frida, r2, hopper, ida, java, tesseract, node). See docs/TOOLBOX.md.
+- `toolbox(operation="probe", name=None)` - toolchain autodiscovery/install/autostart (ghidra, reva, capa, die, frida, r2, hopper, ida, java, tesseract, node, rehex, imhex). See docs/TOOLBOX.md.
 - `engine(operation="die"|"capa"|"frida_trace"|"frida_script", ...)` — Detect It Easy compiler/packer ID, capa capabilities, Frida runtime hooks (frida_* need confirm=True; they execute the target).
 - `help(level="basic", topic=None)` — multi-level help. Levels: basic, intermediate, advanced. Topics: ghidra, binary, analysis.
 - `hercules_*` (`hw_info`/`virtual_spin`/`virtual_fader`/`virtual_button`/`decode_packet`) — Hercules DJ Console MK1 virtualizer: USB descriptors, HID/MIDI synthesis, packet decode. See docs/hardware/HERCULES_DJ_CONSOLE_MK1.md.

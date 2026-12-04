@@ -272,6 +272,93 @@ def detect_node() -> dict[str, Any]:
     return {"status": "missing", "path": None, "version": None, "install": "winget:OpenJS.NodeJS.LTS"}
 
 
+def _locate_gui_exe(env_key: str, exe_names: tuple[str, ...], tool_dirs: tuple[str, ...]) -> Path | None:
+    """Find a companion GUI binary under env, PATH, or fleet tools dirs. Never raises."""
+    raw = os.environ.get(env_key, "").strip()
+    if raw:
+        p = Path(raw)
+        if p.is_file():
+            return p
+    for name in exe_names:
+        hit = shutil.which(name)
+        if hit:
+            return Path(hit)
+    roots: list[Path] = [TOOLS_ROOT]
+    local = os.environ.get("LOCALAPPDATA", "").strip()
+    if local:
+        roots.append(Path(local) / "Programs")
+    for sub in tool_dirs:
+        roots.append(TOOLS_ROOT / sub)
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for leaf in exe_names:
+            direct = root / leaf
+            if direct.is_file():
+                return direct
+    for leaf in exe_names:
+        try:
+            for hit in TOOLS_ROOT.glob(f"*/{leaf}"):
+                if hit.is_file():
+                    return hit
+            for hit in TOOLS_ROOT.glob(f"*/*/{leaf}"):
+                if hit.is_file():
+                    return hit
+        except OSError:
+            continue
+    return None
+
+
+def detect_rehex() -> dict[str, Any]:
+    """FOSS RE hex editor (solemnwarning/rehex). GUI companion only - no headless API."""
+    live = _running_process(("rehex.exe",))
+    if live:
+        return {
+            "status": "ready",
+            "path": live.get("exe"),
+            "version": None,
+            "pid": live.get("pid"),
+            "install": None,
+            "note": "Running rehex - open files here after MCP triage offsets. See integrations/rehex.md.",
+        }
+    exe = _locate_gui_exe("REHEX_EXE", ("rehex.exe",), ("rehex", "REHex"))
+    if exe:
+        return {"status": "ready", "path": str(exe), "version": None, "install": None}
+    return {
+        "status": "missing",
+        "path": None,
+        "version": None,
+        "install": "github:solemnwarning/rehex",
+        "note": "Download the Windows release zip into D:\\Dev\\tools\\rehex (or set REHEX_EXE). "
+        "Fleet doc: mcp-central-docs/integrations/rehex.md.",
+    }
+
+
+def detect_imhex() -> dict[str, Any]:
+    """FOSS pattern-driven hex editor (WerWolv/ImHex). GUI companion only."""
+    live = _running_process(("ImHex.exe", "imhex.exe"))
+    if live:
+        return {
+            "status": "ready",
+            "path": live.get("exe"),
+            "version": None,
+            "pid": live.get("pid"),
+            "install": None,
+            "note": "Running ImHex - patterns and visualizers for structured blobs. See integrations/imhex.md.",
+        }
+    exe = _locate_gui_exe("IMHEX_EXE", ("ImHex.exe", "imhex.exe"), ("ImHex", "imhex"))
+    if exe:
+        return {"status": "ready", "path": str(exe), "version": None, "install": None}
+    return {
+        "status": "missing",
+        "path": None,
+        "version": None,
+        "install": "github:WerWolv/ImHex",
+        "note": "Download the Windows GPU build (or -NoGPU) into D:\\Dev\\tools\\ImHex (or set IMHEX_EXE). "
+        "Fleet doc: mcp-central-docs/integrations/imhex.md.",
+    }
+
+
 def detect_ollama() -> dict[str, Any]:
     """Ollama in three states: serving (:11434) > installed (exe/process) > missing.
 
@@ -372,6 +459,8 @@ DETECTORS = {
     "java": detect_java,
     "tesseract": detect_tesseract,
     "node": detect_node,
+    "rehex": detect_rehex,
+    "imhex": detect_imhex,
     "ollama": detect_ollama,
 }
 
@@ -607,7 +696,7 @@ def install(name: str) -> dict[str, Any]:
             }
         except (subprocess.SubprocessError, OSError) as e:
             return {"success": False, "tool": name, "error": str(e)[:300]}
-    if name in ("hopper", "ida"):
+    if name in ("hopper", "ida", "rehex", "imhex"):
         return {
             "success": False,
             "tool": name,

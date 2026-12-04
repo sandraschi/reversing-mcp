@@ -45,7 +45,19 @@ def test_install_dispatch_and_refusals() -> None:
     assert ida["success"] is False and "ONBOARDING" in ida["error"]
     hop = toolbox.install("hopper")
     assert hop["success"] is False
+    rehex = toolbox.install("rehex")
+    assert rehex["success"] is False and "silent installer" in rehex["error"]
     assert set(toolbox.INSTALLERS) <= set(toolbox.DETECTORS)
+
+
+def test_rehex_gloms_running_instance(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        toolbox,
+        "_running_process",
+        lambda names: {"pid": 9001, "exe": r"D:\Dev\tools\rehex\rehex.exe"},
+    )
+    out = toolbox.detect_rehex()
+    assert out["status"] == "ready" and out["pid"] == 9001
 
 
 def test_ollama_states(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
