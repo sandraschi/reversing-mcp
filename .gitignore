@@ -294,3 +294,7 @@ gym/runs/
 # Object files
 *.obj
 *.o
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
