@@ -298,3 +298,6 @@ gym/runs/
 # editor and agent backup files
 *.bak-*
 *.bak_*
+
+# Local symlink to mcp-central-docs (absolute path; dangling in any clone, BUG-100)
+scripts/backup-repo.ps1
